@@ -12,7 +12,7 @@ library(ggplot2)
 library(lme4)
 
 # ── Load FCs and apply exclusions ─────────────────────────────────────────────
-FCs <- read.csv('E://Downloads/AllSubjects_FC(10).csv')
+FCs=read.csv('~/Downloads/AllSubjects_FCVals.csv')
 FCs <- FCs[!FCs$Var1 %in% c('s00x','s005','s008','s013','s014','s020','s021','s023','s053'), ]
 # failed QC
 FCs <- FCs[!(FCs$Var1 == "s016" & FCs$Var2 == 4), ]
@@ -25,7 +25,7 @@ FCs <- FCs[!(FCs$Var1 == "s031" & FCs$Var2 == 9 & FCs$Var3 == 1), ]
 FCs$key <- paste(FCs$Var1, paste0('V', FCs$Var2), FCs$Var3, sep="_")
 
 # ── Load and key head motion ───────────────────────────────────────────────────
-BRAINS_headmotion <- read.csv('E://Downloads/fd_summary_per_scan.csv', stringsAsFactors=FALSE)
+BRAINS_headmotion <- read.csv('~/Downloads/fd_summaries_per_scan.csv', stringsAsFactors = FALSE)
 BRAINS_headmotion$Subject <- sub("^sub-", "", BRAINS_headmotion$Subject)
 BRAINS_headmotion$Subject <- sub("_.*$",  "", BRAINS_headmotion$Subject)
 BRAINS_headmotion$Session <- sub("^ses-V", "", BRAINS_headmotion$Session)
@@ -34,7 +34,7 @@ BRAINS_headmotion$key     <- paste0(BRAINS_headmotion$Subject, "_V", BRAINS_head
 BRAINS_headmotion         <- BRAINS_headmotion[!duplicated(BRAINS_headmotion$key), ]
 
 # ── Load demographics ─────────────────────────────────────────────────────────
-demo <- read.csv('E:\\Downloads/Demo_All_TP_Long.csv')
+demo=read.csv('~/Downloads/Demo_All_TP_Long.csv')
 demo$Subject <- sub(".*_(s[0-9]+[a-z]?)", "\\1", demo$record_id)
 demo$Subject <- sub("a$", "", demo$Subject)
 demo$Subject <- gsub("\u00A0", " ", demo$Subject, fixed=TRUE)
@@ -70,7 +70,7 @@ cat('Subjects:', length(unique(merged$Subject)), '\n')
 
 ```{r}
 # ── Load and parse respiration ─────────────────────────────────────────────
-resp_qc <- read.csv('E:/Downloads/BrainsRespQC.csv', stringsAsFactors=FALSE)
+resp_qc <- read.csv('~/Downloads/BrainsRespQC.csv', stringsAsFactors=FALSE)
 
 resp_long <- resp_qc %>%
     pivot_longer(cols=c(BurstsMinor, BurstsMajor, DBMajor, DBMinor),
@@ -109,7 +109,7 @@ analysis_qc <- merged2 %>%
 
 write.csv(
     analysis_qc,
-    "E:/Downloads/analysis_qc.csv",
+    "~/Downloads/analysis_qc.csv",
     row.names = FALSE
 )
 
@@ -578,5 +578,8 @@ ggplot(slope_data, aes(x = condition, y = beta, fill = condition)) +
     theme_minimal(base_size = 28) +
     theme(legend.position = 'none',
           axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+
 ```
 

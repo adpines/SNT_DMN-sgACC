@@ -31,15 +31,8 @@ library(nlme)
 ``` r
 library(tidyr)
 library(ggplot2)
-```
-
-    ## Warning: package 'ggplot2' was built under R version 4.5.3
-
-``` r
 library(lme4)
 ```
-
-    ## Warning: package 'lme4' was built under R version 4.5.1
 
     ## Loading required package: Matrix
 
@@ -59,7 +52,7 @@ library(lme4)
 
 ``` r
 # ── Load FCs and apply exclusions ─────────────────────────────────────────────
-FCs <- read.csv('E://Downloads/AllSubjects_FC(10).csv')
+FCs=read.csv('~/Downloads/AllSubjects_FCVals.csv')
 FCs <- FCs[!FCs$Var1 %in% c('s00x','s005','s008','s013','s014','s020','s021','s023','s053'), ]
 # failed QC
 FCs <- FCs[!(FCs$Var1 == "s016" & FCs$Var2 == 4), ]
@@ -72,7 +65,7 @@ FCs <- FCs[!(FCs$Var1 == "s031" & FCs$Var2 == 9 & FCs$Var3 == 1), ]
 FCs$key <- paste(FCs$Var1, paste0('V', FCs$Var2), FCs$Var3, sep="_")
 
 # ── Load and key head motion ───────────────────────────────────────────────────
-BRAINS_headmotion <- read.csv('E://Downloads/fd_summary_per_scan.csv', stringsAsFactors=FALSE)
+BRAINS_headmotion <- read.csv('~/Downloads/fd_summaries_per_scan.csv', stringsAsFactors = FALSE)
 BRAINS_headmotion$Subject <- sub("^sub-", "", BRAINS_headmotion$Subject)
 BRAINS_headmotion$Subject <- sub("_.*$",  "", BRAINS_headmotion$Subject)
 BRAINS_headmotion$Session <- sub("^ses-V", "", BRAINS_headmotion$Session)
@@ -86,7 +79,7 @@ BRAINS_headmotion$key     <- paste0(BRAINS_headmotion$Subject, "_V", BRAINS_head
 BRAINS_headmotion         <- BRAINS_headmotion[!duplicated(BRAINS_headmotion$key), ]
 
 # ── Load demographics ─────────────────────────────────────────────────────────
-demo <- read.csv('E:\\Downloads/Demo_All_TP_Long.csv')
+demo=read.csv('~/Downloads/Demo_All_TP_Long.csv')
 demo$Subject <- sub(".*_(s[0-9]+[a-z]?)", "\\1", demo$record_id)
 demo$Subject <- sub("a$", "", demo$Subject)
 demo$Subject <- gsub("\u00A0", " ", demo$Subject, fixed=TRUE)
@@ -127,7 +120,7 @@ cat('Subjects:', length(unique(merged$Subject)), '\n')
 
 ``` r
 # ── Load and parse respiration ─────────────────────────────────────────────
-resp_qc <- read.csv('E:/Downloads/BrainsRespQC.csv', stringsAsFactors=FALSE)
+resp_qc <- read.csv('~/Downloads/BrainsRespQC.csv', stringsAsFactors=FALSE)
 
 resp_long <- resp_qc %>%
     pivot_longer(cols=c(BurstsMinor, BurstsMajor, DBMajor, DBMinor),
@@ -190,7 +183,7 @@ analysis_qc <- merged2 %>%
 
 write.csv(
     analysis_qc,
-    "E:/Downloads/analysis_qc.csv",
+    "~/Downloads/analysis_qc.csv",
     row.names = FALSE
 )
 ```
@@ -487,30 +480,30 @@ print(summary(Dif_TRx)$tTable)
 ```
 
     ##                                                          Value   Std.Error  DF
-    ## (Intercept)                                       0.0348814320 0.013558388 166
+    ## (Intercept)                                       0.0348814317 0.013558388 166
     ## GenderMale                                       -0.0467415436 0.021227973  35
-    ## Mean_FD                                          -0.0224523518 0.081515830 166
+    ## Mean_FD                                          -0.0224523500 0.081515829 166
     ## DaysSinceInit                                     0.0012236707 0.001745846 166
-    ## GroupX                                            0.0162500786 0.009109503  35
-    ## resp_burstTRUE                                    0.0241648991 0.024632747 166
-    ## AsianChecked                                      0.0008204091 0.009170093  35
-    ## Biological.sex...i.e..sex.assigned.at.birth.Male  0.0282935022 0.021507731  35
-    ## DaysSinceInit:GroupX                             -0.0054569361 0.002403441 166
+    ## GroupX                                            0.0162500785 0.009109503  35
+    ## resp_burstTRUE                                    0.0241648992 0.024632747 166
+    ## AsianChecked                                      0.0008204091 0.009170092  35
+    ## Biological.sex...i.e..sex.assigned.at.birth.Male  0.0282935023 0.021507730  35
+    ## DaysSinceInit:GroupX                             -0.0054569360 0.002403441 166
     ## DaysSinceInit:resp_burstTRUE                     -0.0046125058 0.005906138 166
-    ## GroupX:resp_burstTRUE                            -0.0532587384 0.030613058 166
-    ## DaysSinceInit:GroupX:resp_burstTRUE               0.0188197246 0.008098361 166
+    ## GroupX:resp_burstTRUE                            -0.0532587386 0.030613058 166
+    ## DaysSinceInit:GroupX:resp_burstTRUE               0.0188197247 0.008098361 166
     ##                                                      t-value    p-value
     ## (Intercept)                                       2.57268283 0.01096675
-    ## GenderMale                                       -2.20188440 0.03435580
-    ## Mean_FD                                          -0.27543548 0.78332424
-    ## DaysSinceInit                                     0.70090396 0.48434427
-    ## GroupX                                            1.78386002 0.08311928
-    ## resp_burstTRUE                                    0.98100708 0.32801684
-    ## AsianChecked                                      0.08946574 0.92922179
-    ## Biological.sex...i.e..sex.assigned.at.birth.Male  1.31550383 0.19689345
-    ## DaysSinceInit:GroupX                             -2.27046804 0.02446485
+    ## GenderMale                                       -2.20188444 0.03435579
+    ## Mean_FD                                          -0.27543546 0.78332426
+    ## DaysSinceInit                                     0.70090395 0.48434428
+    ## GroupX                                            1.78386003 0.08311927
+    ## resp_burstTRUE                                    0.98100707 0.32801684
+    ## AsianChecked                                      0.08946574 0.92922178
+    ## Biological.sex...i.e..sex.assigned.at.birth.Male  1.31550385 0.19689344
+    ## DaysSinceInit:GroupX                             -2.27046803 0.02446485
     ## DaysSinceInit:resp_burstTRUE                     -0.78096820 0.43593350
-    ## GroupX:resp_burstTRUE                            -1.73973923 0.08375827
+    ## GroupX:resp_burstTRUE                            -1.73973924 0.08375827
     ## DaysSinceInit:GroupX:resp_burstTRUE               2.32389298 0.02134317
 
 ``` r
@@ -818,3 +811,5 @@ ggplot(slope_data, aes(x = condition, y = beta, fill = condition)) +
 ```
 
 ![](Fig3_files/figure-gfm/Fig5-1.png)<!-- -->
+
+\`\`\`

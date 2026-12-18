@@ -7,8 +7,6 @@ library(nlme)
 library(lme4)
 ```
 
-    ## Warning: package 'lme4' was built under R version 4.5.1
-
     ## Loading required package: Matrix
 
     ## 
@@ -20,11 +18,6 @@ library(lme4)
 
 ``` r
 library(ggplot2)
-```
-
-    ## Warning: package 'ggplot2' was built under R version 4.5.3
-
-``` r
 library(tidyr)
 ```
 
@@ -55,11 +48,19 @@ library(dplyr)
     ##     intersect, setdiff, setequal, union
 
 ``` r
+library(emmeans)
+```
+
+    ## Welcome to emmeans.
+    ## Caution: You lose important information if you filter this package's results.
+    ## See '? untidy'
+
+``` r
 #################
 # load in FC's, apply exclusions
 #################
 
-FCs=read.csv('E://Downloads/AllSubjects_FC(10).csv')
+FCs=read.csv('~/Downloads/AllSubjects_FCVals.csv')
 
 # remove subject X
 FCs=FCs[FCs$Var1!='s00x',]
@@ -142,7 +143,7 @@ df$PassIK_Excludes <- ifelse(df$key %in% FCs$key, 1, 0)
 #################
 
 # load head motion file
-BRAINS_headmotion <- read.csv('E://Downloads/fd_summary_per_scan.csv', stringsAsFactors = FALSE)
+BRAINS_headmotion <- read.csv('~/Downloads/fd_summaries_per_scan.csv', stringsAsFactors = FALSE)
 # clean Subject column
 # Some rows have "sub-s001" and some have the full filename. Let's normalize:
 BRAINS_headmotion$Subject <- sub("^sub-", "", BRAINS_headmotion$Subject)       # strip "sub-"
@@ -200,8 +201,6 @@ library(ggplot2)
 library(reshape2)
 ```
 
-    ## Warning: package 'reshape2' was built under R version 4.5.1
-
     ## 
     ## Attaching package: 'reshape2'
 
@@ -211,13 +210,8 @@ library(reshape2)
 
 ``` r
 library(ggalluvial)
-```
-
-    ## Warning: package 'ggalluvial' was built under R version 4.5.2
-
-``` r
 #### now read in demographics
-demo=read.csv('E:\\Downloads/Demo_All_TP_Long.csv')
+demo=read.csv('~/Downloads/Demo_All_TP_Long.csv')
 # make subject names equiv
 demo$Subject <- sub(".*_(s[0-9]+[a-z]?)", "\\1", demo$record_id)
 # remove trailing a's
@@ -234,7 +228,7 @@ FCMergedDemo_unqcd=merge(FCMerged_unQCd,demo,by='Subject')
 
 
 # add in maudsley data
-Mauds=read.csv('E:\\Downloads/Maudsley_data.csv')
+Mauds=read.csv('~/Downloads/Maudsley_data.csv')
 # make subject names equiv
 Mauds$Subject <- sub(".*_(s[0-9]+[a-z]?)", "\\1", Mauds$record_id)
 # remove trailing a's
@@ -898,7 +892,7 @@ summary(fit)
 ```
 
     ##             Df Sum Sq Mean Sq F value Pr(>F)
-    ## Group        1   0.22   0.225   0.067  0.797
+    ## Group        1   0.23   0.225   0.067  0.797
     ## Residuals   38 127.75   3.362
 
 ``` r
@@ -981,6 +975,10 @@ FC_daily <- FCMergedDemo %>%
   ) %>%
   arrange(Subject, DaysSinceInit)
 
+# get baseline SD for effect size calculation later
+FC_day0=FC_daily[FC_daily$DaysSinceInit==0,]
+day0SD=sd(FC_day0$DM_sgAv_z)
+
 # pre-specified autoregressive model (unadjusted)
 m_daily_AR_unadj <- lme(
   fixed = DM_sgAv_z ~ Group * DaysSinceInit, random = ~ 1 | Subject,
@@ -1004,8 +1002,8 @@ print(summary(m_daily_AR_unadj))
     ## Correlation Structure: Continuous AR(1)
     ##  Formula: ~DaysSinceInit | Subject 
     ##  Parameter estimate(s):
-    ##          Phi 
-    ## 3.130545e-09 
+    ##         Phi 
+    ## 3.13052e-09 
     ## Fixed effects:  DM_sgAv_z ~ Group * DaysSinceInit 
     ##                             Value   Std.Error  DF   t-value p-value
     ## (Intercept)           0.024722960 0.005574658 177  4.434884  0.0000
@@ -1070,8 +1068,18 @@ print(
 )
 ```
 
-    ##          Phi 
-    ## 3.130545e-09
+    ##         Phi 
+    ## 3.13052e-09
+
+``` r
+# effect size: standardized difference in change over five elapsed days
+d <- fixef(m_daily_AR_unadj)["GroupX:DaysSinceInit"] * 5 / day0SD
+
+print(d)
+```
+
+    ## GroupX:DaysSinceInit 
+    ##            -0.677305
 
 ``` r
 # setting asian to 1 and unchecked to 0 for ease of interp
@@ -1100,7 +1108,7 @@ print(summary(m_daily_AR_adj1))
     ##  Formula: ~DaysSinceInit | Subject 
     ##  Parameter estimate(s):
     ##          Phi 
-    ## 3.166386e-09 
+    ## 3.166396e-09 
     ## Fixed effects:  DM_sgAv_z ~ Group * DaysSinceInit + Asian 
     ##                             Value   Std.Error  DF   t-value p-value
     ## (Intercept)           0.023589066 0.006240137 177  3.780216  0.0002
@@ -1117,7 +1125,7 @@ print(summary(m_daily_AR_adj1))
     ## 
     ## Standardized Within-Group Residuals:
     ##          Min           Q1          Med           Q3          Max 
-    ## -2.992991593 -0.633215035 -0.004854585  0.612187128  3.454959497 
+    ## -2.992991593 -0.633215035 -0.004854585  0.612187129  3.454959497 
     ## 
     ## Number of Observations: 219
     ## Number of Groups: 40
@@ -1147,7 +1155,7 @@ print(summary(m_daily_AR_adj2))
     ##  Formula: ~DaysSinceInit | Subject 
     ##  Parameter estimate(s):
     ##          Phi 
-    ## 3.065637e-09 
+    ## 3.065642e-09 
     ## Fixed effects:  DM_sgAv_z ~ Group * DaysSinceInit + Mean_FD 
     ##                             Value  Std.Error  DF    t-value p-value
     ## (Intercept)           0.026815826 0.01076574 176  2.4908475  0.0137
@@ -1194,7 +1202,7 @@ print(summary(m_daily_AR_adj3))
     ##  Formula: ~DaysSinceInit | Subject 
     ##  Parameter estimate(s):
     ##          Phi 
-    ## 3.031281e-09 
+    ## 3.031271e-09 
     ## Fixed effects:  DM_sgAv_z ~ Group * DaysSinceInit + Gender 
     ##                            Value   Std.Error  DF   t-value p-value
     ## (Intercept)           0.03585642 0.006072998 177  5.904238  0.0000
@@ -1240,8 +1248,8 @@ print(summary(m_daily_AR_adj4))
     ## Correlation Structure: Continuous AR(1)
     ##  Formula: ~DaysSinceInit | Subject 
     ##  Parameter estimate(s):
-    ##         Phi 
-    ## 4.94836e-09 
+    ##          Phi 
+    ## 4.948368e-09 
     ## Fixed effects:  DM_sgAv_z ~ Group * DaysSinceInit + Sex 
     ##                            Value   Std.Error  DF   t-value p-value
     ## (Intercept)           0.03457717 0.006240540 177  5.540733  0.0000
@@ -1288,7 +1296,7 @@ print(summary(m_daily_AR_adj5))
     ##  Formula: ~DaysSinceInit | Subject 
     ##  Parameter estimate(s):
     ##          Phi 
-    ## 3.267239e-09 
+    ## 3.267235e-09 
     ## Fixed effects:  DM_sgAv_z ~ Group * DaysSinceInit + Mean_FD + Gender + Sex +      Asian 
     ##                            Value  Std.Error  DF   t-value p-value
     ## (Intercept)           0.04008685 0.01219660 176  3.286723  0.0012
@@ -1354,6 +1362,16 @@ summary(m_daily_noAR_unadj)
     ## Number of Groups: 40
 
 ``` r
+# effect size: standardized difference in change over five elapsed days
+d <- fixef(m_daily_noAR_unadj)["GroupX:DaysSinceInit"] * 5 / day0SD
+
+print(d)
+```
+
+    ## GroupX:DaysSinceInit 
+    ##            -0.677305
+
+``` r
 # covariate adjust
 m_daily_noAR_adj <- lme(
   fixed = DM_sgAv_z ~ Group * DaysSinceInit+Mean_FD+Gender+Sex+Asian, random = ~ 1 | Subject, data = FC_daily)
@@ -1397,6 +1415,16 @@ print(summary(m_daily_noAR_adj))
     ## 
     ## Number of Observations: 219
     ## Number of Groups: 40
+
+``` r
+# effect size: standardized difference in change over five elapsed days
+d <- fixef(m_daily_noAR_adj)["GroupX:DaysSinceInit"] * 5 / day0SD
+
+print(d)
+```
+
+    ## GroupX:DaysSinceInit 
+    ##           -0.7115997
 
 ``` r
 # plot it by residualizing DMN-SGACC FC on other variables in the model, leaving only the relationships of interest
@@ -1497,7 +1525,7 @@ ggplot(ranef_df, aes(x = SubjNum, y = RandomIntercept, color = SubjNum)) +
 ### secondary hypotheses
 ########## load in MADRS
 # new version from chris sent 8/5/2025 at 12:11 pm
-MADRSInfo=read.csv('E:/Downloads/madrs_data_for_brains/brains_madrs-cr.csv')
+MADRSInfo=read.csv('~/Downloads/brains_madrs-cr.csv')
 # set timepoint equivalence
 tp_map1 <- c(
   "baseline_visit_2_arm_2"   = "V2",
@@ -1635,8 +1663,6 @@ YchangeCor=cor.test(Ychange$MADRS_change,Ychange$FC_change)$estimate
 library(diffcor)
 ```
 
-    ## Warning: package 'diffcor' was built under R version 4.5.2
-
     ## Loading required package: MASS
 
     ## 
@@ -1678,7 +1704,7 @@ change_scores_active_lessFCchange=change_scores_active[change_scores_active$FC_c
 ``` r
 # now repeating with MADRS-SR
 # new version from chris sent 8/5/2025 at 12:11 pm
-MADRSInfo=read.csv('E:/Downloads/madrs_data_for_brains/brains_madrs-s.csv')
+MADRSInfo=read.csv('~/Downloads/brains_madrs-s(1).csv')
 # set timepoint equivalence
 tp_map1 <- c(
   "baseline_visit_2_arm_2"   = "V2",
@@ -1930,7 +1956,6 @@ YchangeCor=cor.test(Ychange$MADRS_change,Ychange$FC_change,method='spearman')$es
 
 ``` r
 # test MADRS change scores
-library(diffcor)
 diffcor.two(XchangeCor,YchangeCor,16,15,alternative = 'two.sided')
 ```
 
@@ -1952,7 +1977,7 @@ ggplot(data=change_scores,aes(x=FC_change,y=-MADRS_change,color=Treatment))+geom
 ``` r
 # load in IMS 12
 # add IMS
-IMS=read.csv('E:\\Downloads/Brains_IMS.csv')
+IMS=read.csv('~/Downloads/Brains_IMS.csv')
 # add new sesh column, others become NA
 IMS$sesh <- tp_map1[IMS$redcap_event_name]
 # make subject names equiv
@@ -2289,8 +2314,6 @@ print(summary(model_MADRS_CR_interaction))
 library(patchwork)
 ```
 
-    ## Warning: package 'patchwork' was built under R version 4.5.1
-
     ## 
     ## Attaching package: 'patchwork'
 
@@ -2470,6 +2493,45 @@ p_IMS | p_MADRS | p_MADRSCR
 ![](Fig2_files/figure-gfm/unnamed-chunk-13-4.png)<!-- -->
 
 ``` r
+### effect sizes based on pooled baseline sd
+# per 1 baseline SD increase in FC
+get_standardized_slopes <- function(model, outcome) {
+    # Extract FC slopes separately for each treatment arm
+    slopes <- emtrends(model, ~ Group, var = "DM_sgAv_z")
+    # Include SEs, confidence intervals, and p-values
+    results <- as.data.frame(summary(slopes, infer = c(TRUE, TRUE)))
+    # Express slopes per 1 baseline SD increase in FC
+    results %>%
+        mutate(
+            Outcome = outcome,
+            Score_change = DM_sgAv_z.trend * day0SD,
+            SE = SE * day0SD,
+            lower.CL = lower.CL * day0SD,
+            upper.CL = upper.CL * day0SD
+        ) %>%
+        dplyr::select(Outcome, Group, Score_change, SE,
+                      lower.CL, upper.CL, p.value)
+}
+
+# Apply to all three existing models
+symptom_effect_sizes <- bind_rows(
+    get_standardized_slopes(model_daily, "IMS"),
+    get_standardized_slopes(model_MADRS_interaction, "MADRS-SR"),
+    get_standardized_slopes(model_MADRS_CR_interaction, "MADRS-CR")
+)
+
+print(symptom_effect_sizes)
+```
+
+    ##    Outcome Group Score_change        SE   lower.CL   upper.CL      p.value
+    ## 1      IMS     Y    1.2090679 1.1166905 -0.9946731  3.4128089 0.2804036466
+    ## 2      IMS     X   -3.7049941 1.1991408 -6.0714471 -1.3385411 0.0023272892
+    ## 3 MADRS-SR     Y   -0.2048331 0.3674841 -0.9300473  0.5203811 0.5779631737
+    ## 4 MADRS-SR     X    1.4171416 0.3963324  0.6349967  2.1992866 0.0004505572
+    ## 5 MADRS-CR     Y   -0.7502164 0.8273490 -2.3842276  0.8837948 0.3658998538
+    ## 6 MADRS-CR     X    2.8181476 0.8361985  1.1666587  4.4696366 0.0009428375
+
+``` r
 # avoid scale to isolate within-person effects
 # ---- 1. Collapse FC to one value per subject per session ----
 
@@ -2584,7 +2646,7 @@ lagged_FC_IMS <- make_lag_pairs(
 # ---- 2C. MADRS-CR ----
 
 MADRSInfo_CR <- read.csv(
-    'E:/Downloads/madrs_data_for_brains/brains_madrs-cr.csv'
+    '~/Downloads/brains_madrs-cr.csv'
 )
 
 MADRSInfo_CR$sesh <-
@@ -2676,7 +2738,7 @@ print(summary(mod_fc_next_from_sr)$coefficients)
 
     ##                       Estimate   Std. Error   t value
     ## (Intercept)       0.0262011063 0.0033102557  7.915131
-    ## FC_t_within      -0.2735977467 0.0852001268 -3.211236
+    ## FC_t_within      -0.2735977469 0.0852001270 -3.211236
     ## Symptom_t_within  0.0009398096 0.0005923236  1.586649
 
 ``` r
@@ -3161,158 +3223,5 @@ ggplot(
 ```
 
 ![](Fig2_files/figure-gfm/unnamed-chunk-15-2.png)<!-- -->
-
-``` r
-# plot SR with burst breathers annotated. Repeating same exact code for each symptom measure, but adding in burst breathers
-BBs=read.csv('E:/Downloads/BurstBreathersvec.csv')
-# MADRS CR
-MADRSInfo=read.csv('E:/Downloads/madrs_data_for_brains/brains_madrs-cr.csv')
-# set timepoint equivalence
-tp_map1 <- c(
-  "baseline_visit_2_arm_2"   = "V2",
-  "study_day_1_visit_arm_2"  = "V3",
-  "study_day_2_visit_arm_2"  = "V4",
-  "study_day_3_visit_arm_2"  = "V5",
-  "study_day_4_visit_arm_2"  = "V6",
-  "study_day_5_visit_arm_2"  = "V7",
-  "next_day_visit_vis_arm_2" = "V8",
-  "immediate_post_vis_arm_2" = "V9",
-  "1month_post_visit_arm_2"  = "V10"
-)
-
-# add new sesh column, others become NA
-MADRSInfo$sesh <- tp_map1[MADRSInfo$redcap_event_name]
-
-# make subject names equiv
-MADRSInfo$Subject <- sub(".*_(s[0-9]+[a-z]?)", "\\1", MADRSInfo$record_id)
-# remove trailing a's
-MADRSInfo$Subject <- sub("a$", "", MADRSInfo$Subject)
-
-# ok, now we need a session-wise key instead of subj/session/scan because we dont have a MADRS for each scan
-FCMergedDemo$Key_Sess <- sub("_[0-9]+$", "", FCMergedDemo$key)
-
-# cool, now we need an equivalent key column
-MADRSInfo$Key_Sess <- paste(MADRSInfo$Subject, MADRSInfo$sesh, sep = "_")
-
-# merge em
-FCMergedMADRS=merge(FCMergedDemo,MADRSInfo,by=c("Key_Sess","Subject"))
-FCMergedMADRS=FCMergedMADRS[!is.na(FCMergedMADRS$madrs_total_mentorrater),]
-
-
-# calculate change in FC (V8 - V3)
-FCMergedMADRS_change <- FCMergedMADRS[FCMergedMADRS$sesh.x %in% c(3, 8), ]
-FC_change <- FCMergedMADRS_change %>%
-  group_by(Subject, Group, sesh.x) %>%
-  summarise(DM_sgAv_mean = mean(DM_sgAv, na.rm = TRUE), .groups = "drop") %>%
-  pivot_wider(names_from = sesh.x, 
-              values_from = DM_sgAv_mean,
-              names_prefix = "V") %>%
-  mutate(FC_change = V8 - V3) %>%
-  filter(!is.na(FC_change))
-
-# calculate change in MADRS
-
-MADRS_change <- FCMergedMADRS_change %>%
-  group_by(Subject, sesh.x,Group) %>%
-  summarise(MADRS_mean = mean(madrs_total_mentorrater, na.rm = TRUE), .groups = "drop") %>%
-  pivot_wider(names_from = sesh.x, 
-              values_from = MADRS_mean,
-              names_prefix = "V") %>%
-  mutate(MADRS_change = V8 - V3) %>%
-  filter(!is.na(MADRS_change))# Remove subjects without both timepoints
-
-# according to protocol, evaluate normality of change in FC and MADRS (shapiro-wilk)
-shapiro.test(MADRS_change$MADRS_change)
-```
-
-    ## 
-    ##  Shapiro-Wilk normality test
-    ## 
-    ## data:  MADRS_change$MADRS_change
-    ## W = 0.96704, p-value = 0.4414
-
-``` r
-shapiro.test(FC_change$FC_change)
-```
-
-    ## 
-    ##  Shapiro-Wilk normality test
-    ## 
-    ## data:  FC_change$FC_change
-    ## W = 0.98151, p-value = 0.8532
-
-``` r
-# note neither meets criteria for non-normality, proceeding with pearsons
-change_scores <- merge(MADRS_change, FC_change, by = "Subject")
-# and subset by X and Y
-Xchange=change_scores[change_scores$Group.x=='X',]
-Ychange=change_scores[change_scores$Group.x=='Y',]
-
-XchangeCor=cor.test(Xchange$MADRS_change,Xchange$FC_change)$estimate
-YchangeCor=cor.test(Ychange$MADRS_change,Ychange$FC_change)$estimate
-
-# test MADRS change scores
-library(diffcor)
-diffcor.two(XchangeCor,YchangeCor,16,15)
-```
-
-    ##      r1     r2    LL1   UL1   LL2   UL2    z     p Cohen_q
-    ## 1 0.379 -0.053 -0.143 0.737 -0.55 0.472 1.13 0.129   0.452
-
-``` r
-# plot it
-change_scores$Treatment=factor(x='Active',levels=c('Active','Sham'))
-change_scores$Treatment[change_scores$Group.x=='Y']='Sham'
-ggplot(data=change_scores,aes(x=FC_change,y=MADRS_change,color=Treatment))+geom_point()+geom_smooth(method='lm')+ylab('MADRS Change \n \n') + xlab('Change in DMN-sgACC FC')+theme_minimal(base_size=46)+scale_color_manual(values=c('#8ac926','#ffca3a'))
-```
-
-    ## `geom_smooth()` using formula = 'y ~ x'
-
-![](Fig2_files/figure-gfm/Fig5-1.png)<!-- -->
-
-``` r
-# Add burst breather flag
-change_scores$burst_breather <- change_scores$Subject %in% BBs$x
-change_scores$Treatment <- factor(ifelse(change_scores$Group.x == 'X', 'Active', 'Sham'), 
-                                  levels = c('Active', 'Sham'))
-
-# Create combined group for coloring
-change_scores$group_type <- factor(
-  paste(change_scores$Treatment, ifelse(change_scores$burst_breather, 'Burst', 'Non-Burst')),
-  levels = c('Active Non-Burst', 'Active Burst', 'Sham Non-Burst', 'Sham Burst')
-)
-
-# Plot
-ggplot(data=change_scores, aes(x=FC_change, y=MADRS_change, color=group_type)) +
-  geom_point(size=6) +
-  geom_smooth(method='lm', se=TRUE, aes(group=Treatment, color=Treatment, fill=Treatment), alpha=0.15) +
-  ylab('MADRS-C Change \n \n') + 
-  xlab('Change in DMN-sgACC FC') +
-  theme_minimal(base_size=46) +
-  scale_color_manual(
-    values=c(
-      'Active Non-Burst' = '#8ac926',
-      'Active Burst' = '#3d6b1f',
-      'Sham Non-Burst' = '#ffca3a',
-      'Sham Burst' = '#cc9900',
-      'Active' = '#8ac926',
-      'Sham' = '#ffca3a'
-    ),
-    breaks=c('Active Non-Burst', 'Active Burst', 'Sham Non-Burst', 'Sham Burst'),
-    name = 'Treatment & Phenotype'
-  ) +
-  scale_fill_manual(
-    values=c(
-      'Active' = '#8ac926',
-      'Sham' = '#ffca3a'
-    ),
-    guide='none'
-  ) +
-  theme(legend.position='right')
-```
-
-    ## `geom_smooth()` using formula = 'y ~ x'
-
-![](Fig2_files/figure-gfm/Fig5-2.png)<!-- -->
 
 \`\`\`
