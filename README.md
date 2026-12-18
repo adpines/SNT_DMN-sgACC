@@ -1,4 +1,4 @@
-This code represents everything you should need to replicate all analyses in *SNT-TMS decouples the subgenual anterior cingulate cortex from the default mode network: A randomized controlled trial*
+This code represents everything you should need to replicate all analyses in *Stanford neuromodulation therapy decouples subgenual cortex from the default mode network: evidence from a randomized controlled trial in treatment-resistant depression*
 
 Code operates on neuroimages processed via [fmriprep](https://fmriprep.org/en/stable/) and [xcpd](https://xcp-d.readthedocs.io/en/latest/).
 
@@ -34,15 +34,11 @@ OK, back to easy stuff. [Extract_FC.m](https://github.com/adpines/SNT_DMN-sgACC/
 
 [AggFC.m](https://github.com/adpines/SNT_DMN-sgACC/blob/main/FC/AggFC.m) just aggregates the .csv files outputted from the previous step.
 
-There's a separate script to get stim site - sgACC FC: it can be found [here](https://github.com/adpines/SNT_DMN-sgACC/blob/main/FC/EfieldSgACC_FC.m).
-
 # Analyses
 
 This section includes plotting and analyses, as they most often occur side-by-side in the code. 
 
-The first script is just plotting out an alluvial format of our consort chart. That can be found in [this markdown](https://github.com/adpines/SNT_DMN-sgACC/blob/main/Analyses/Fig_S1_AlluvialConsort.md). For this and all other markdowns, I link to the .md file for ease-of-viewing, but the underlying .Rmd file is available in the same folder.
-
-Brain plotting for figure 1 (panels C and D) can be found in [this matlab script](https://github.com/adpines/SNT_DMN-sgACC/blob/main/Analyses/Fig1.m). This script is very similar to that used for [figure S2](https://github.com/adpines/SNT_DMN-sgACC/blob/main/Analyses/FigS2.m), which plots classic discrete parcellations of personalized functional networks, and very similar to that used for [figure 2](https://github.com/adpines/SNT_DMN-sgACC/blob/main/Analyses/Fig2.m), which plots DMN-sgACC ROIs specifically.
+Brain plotting for figure 1 can be found in [this matlab script](https://github.com/adpines/SNT_DMN-sgACC/blob/main/Analyses/Fig1.m). This script is very similar to that used for [figure S2](https://github.com/adpines/SNT_DMN-sgACC/blob/main/Analyses/FigS2.m), which plots classic discrete parcellations of personalized functional networks, and very similar to that used for [figure 2](https://github.com/adpines/SNT_DMN-sgACC/blob/main/Analyses/Fig2.m), which plots DMN-sgACC ROIs specifically.
 
 But the majority of analysis/figure making is scripted in R. The code for figure 2 stats and visualizations is within [this markdown file](https://github.com/adpines/SNT_DMN-sgACC/blob/main/Analyses/Fig2.md).
 
